@@ -1,0 +1,32 @@
+import { ArrowUpRight, BarChart3, Bookmark, ChevronRight, CircleHelp, LayoutDashboard, LogOut, Menu, Plus, Settings2, Sparkles, UserRound, X } from "lucide-react";
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { startLogin } from "@/const";
+
+const navItems = [
+  { label: "Overview", path: "/dashboard", icon: LayoutDashboard },
+  { label: "New simulation", path: "/simulate", icon: Plus },
+  { label: "History", path: "/history", icon: BarChart3 },
+  { label: "Saved scenarios", path: "/saved", icon: Bookmark },
+];
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { user, loading, logout } = useAuth();
+  const [location] = useLocation();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  if (loading) return <div className="flex min-h-screen items-center justify-center bg-[#f7f4ed] text-[#8a7c6d]"><div className="flex items-center gap-3 text-sm font-semibold"><span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#d66b45]" /> Preparing your workspace…</div></div>;
+  if (!user) return <div className="flex min-h-screen items-center justify-center bg-[#f7f4ed] px-6 text-[#3b3024]"><div className="w-full max-w-md rounded-[2rem] border border-[#3b3024]/10 bg-[#fffdf7] p-8 text-center shadow-[0_20px_60px_rgba(57,39,20,.1)]"><div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#3b3024] text-xl font-bold text-white">?</div><h1 className="display-serif mt-6 text-4xl">A little further in.</h1><p className="mt-3 leading-6 text-[#6f6255]">Sign in to save your scenarios, build a history, and return to your thinking later.</p><button onClick={() => startLogin()} className="mt-7 w-full rounded-full bg-[#d66b45] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#c35c38]">Sign in to continue</button><Link href="/" className="mt-4 block text-sm font-bold text-[#8a7c6d] hover:text-[#3b3024]">Back to home</Link></div></div>;
+
+  const initials = (user.name || "You").split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+  return <div className="min-h-screen bg-[#f7f4ed] text-[#3b3024]">
+    <aside className={`fixed inset-y-0 left-0 z-40 w-[260px] border-r border-[#3b3024]/10 bg-[#3b3024] px-4 py-5 text-white transition-transform lg:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
+      <div className="flex items-center justify-between px-2"><Link href="/dashboard" className="flex items-center gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#f7f4ed] text-lg font-bold text-[#3b3024]">?</span><span className="text-[15px] font-bold tracking-[-.03em]">What If<span className="text-[#e8c77d]">.</span></span></Link><button onClick={() => setMobileOpen(false)} className="rounded-full p-2 text-white/55 hover:bg-white/10 hover:text-white lg:hidden" aria-label="Close menu"><X className="h-4 w-4" /></button></div>
+      <div className="mt-14 px-2"><p className="eyebrow text-white/35">Your workspace</p><nav className="mt-4 space-y-1">{navItems.map((item) => { const Icon = item.icon; const active = location === item.path || (item.path === "/simulate" && location.startsWith("/simulation")); return <Link key={item.path} href={item.path} onClick={() => setMobileOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold transition ${active ? "bg-[#f7f4ed] text-[#3b3024]" : "text-white/60 hover:bg-white/10 hover:text-white"}`}><Icon className="h-4 w-4" /><span>{item.label}</span>{active && <ChevronRight className="ml-auto h-3.5 w-3.5 text-[#d66b45]" />}</Link>; })}</nav></div>
+      <div className="mt-12 rounded-2xl border border-white/10 bg-white/5 p-4"><Sparkles className="h-4 w-4 text-[#e8c77d]" /><p className="mt-3 text-sm font-bold">Keep the question alive.</p><p className="mt-1 text-xs leading-5 text-white/45">Save scenarios you want to revisit when your assumptions change.</p><Link href="/simulate" className="mt-4 flex items-center gap-2 text-xs font-bold text-[#e8c77d]">Start a thought <ArrowUpRight className="h-3.5 w-3.5" /></Link></div>
+      <div className="absolute inset-x-4 bottom-5 space-y-1"><Link href="/profile" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-white/60 hover:bg-white/10 hover:text-white"><UserRound className="h-4 w-4" /> Profile</Link><Link href="/settings" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-white/60 hover:bg-white/10 hover:text-white"><Settings2 className="h-4 w-4" /> Settings</Link><button onClick={() => void logout()} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-white/60 hover:bg-white/10 hover:text-white"><LogOut className="h-4 w-4" /> Sign out</button></div>
+    </aside>
+    <div className="lg:pl-[260px]"><header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-[#3b3024]/10 bg-[#f7f4ed]/90 px-5 backdrop-blur-xl sm:px-8"><div className="flex items-center gap-3"><button onClick={() => setMobileOpen(true)} className="rounded-xl border border-[#3b3024]/10 bg-white/40 p-2.5 lg:hidden" aria-label="Open menu"><Menu className="h-4 w-4" /></button><div className="hidden items-center gap-2 text-xs font-semibold text-[#8a7c6d] sm:flex"><span>Workspace</span><span>/</span><span className="text-[#3b3024]">{navItems.find((item) => item.path === location)?.label ?? "Simulation"}</span></div></div><div className="flex items-center gap-3"><Link href="/simulate" className="hidden items-center gap-2 rounded-full bg-[#d66b45] px-4 py-2.5 text-xs font-bold text-white shadow-[0_8px_18px_rgba(214,107,69,.18)] transition hover:-translate-y-0.5 hover:bg-[#c35c38] sm:flex"><Plus className="h-3.5 w-3.5" /> New simulation</Link><Link href="/profile" className="flex items-center gap-2 rounded-full border border-[#3b3024]/12 bg-white/50 p-1 pr-3"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e8e1b4] text-xs font-bold">{initials}</span><span className="hidden text-xs font-bold sm:block">{user.name || "Your profile"}</span></Link></div></header><main className="min-h-[calc(100vh-72px)] px-5 py-8 sm:px-8 lg:px-10">{children}</main><div className="flex items-center gap-2 px-5 pb-8 text-[10px] font-semibold text-[#a19485] sm:px-8 lg:px-10"><CircleHelp className="h-3.5 w-3.5" /> Projections are estimates, not guarantees.</div></div>
+  </div>;
+}
